@@ -29,6 +29,20 @@
 #define PIN_WIRE0_SDA  (6u)
 #define PIN_WIRE0_SCL  (7u)
 
+// Arduino-compatible aliases for Wire. Keep PIN_WIRE0_* for existing sketches.
+#ifndef PIN_WIRE_SDA
+#define PIN_WIRE_SDA PIN_WIRE0_SDA
+#endif
+#ifndef PIN_WIRE_SCL
+#define PIN_WIRE_SCL PIN_WIRE0_SCL
+#endif
+#ifndef SDA
+static const uint8_t SDA = PIN_WIRE_SDA;
+#endif
+#ifndef SCL
+static const uint8_t SCL = PIN_WIRE_SCL;
+#endif
+
 #define PIN_WIRE1_SDA  (26u)
 #define PIN_WIRE1_SCL  (27u)
 
