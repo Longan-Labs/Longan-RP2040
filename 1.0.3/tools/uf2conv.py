@@ -228,13 +228,20 @@ def to_str(b):
 def get_drives():
     drives = []
     if sys.platform == "win32":
-        r = subprocess.check_output(["wmic", "PATH", "Win32_LogicalDisk",
-                                     "get", "DeviceID,", "VolumeName,",
-                                     "FileSystem,", "DriveType"])
-        for line in to_str(r).split('\n'):
-            words = re.split('\s+', line)
-            if len(words) >= 3 and words[1] == "2" and words[2] == "FAT":
-                drives.append(words[0])
+        # WMIC is optional on recent Windows installations. Keep the
+        # removable FAT filter and check INFO_UF2.TXT below before deploying.
+        command = (
+            "Get-CimInstance -ClassName Win32_LogicalDisk "
+            "-Filter \"DriveType = 2 AND FileSystem = 'FAT'\" | "
+            "Select-Object -ExpandProperty DeviceID"
+        )
+        result = subprocess.check_output(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command]
+        )
+        for line in to_str(result).splitlines():
+            drive = line.strip()
+            if re.fullmatch(r"[A-Za-z]:", drive):
+                drives.append(drive)
     else:
         rootpath = "/media"
         if not os.path.isdir(rootpath):
